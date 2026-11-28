@@ -1,11 +1,11 @@
 # Optional packs
 
 A pack groups **procedural knowledge** —skills and agents— that cannot be expressed as a command or a
-path. **It is not discovered automatically**: it lives outside `.agents/skills/` and `.atlas/agents/`,
-so it consumes no context in sessions where it does not apply.
+path. It is optional: without a pack, the agent uses the profile and the core process.
 
-**There is no base catalog.** A pack exists only if the project creates it with `crear-pack.mjs` from
-`_templates/pack/`; the project provides the content. It can be created at any time.
+**There is no base catalog.** A pack exists only if the project or bundle provides its content under
+`.atlas/packs/`. Content is copied/published by the engine; creation is manual in 0.6 (there is no
+`crear-pack` script).
 
 ## Admission rule
 
@@ -17,17 +17,11 @@ Before creating a pack, classify the knowledge:
 | **Configuration data** | test command, port, paths, CRAP threshold | **Profile** (`.atlas/profiles/`) |
 | **Technology procedure** | how to measure CRAP in Gradle, React testing patterns, MASVS checklist | **Pack** |
 
-> If the "pack" would only contain commands and paths, **it is not a pack: it is a profile**.
+> If the “pack” would only contain commands and paths, **it is not a pack: it is a profile**.
 
-**Example:** `bootRun`, the port and `health` go in the profile/stack; how to test a controller or
-protect an endpoint goes in a pack.
+## Structure
 
-**A pack is never required** for ATLAS to work. Without a pack, the agent uses the profile and the core
-process; with a pack, it gains depth.
-
-## Structure and manifest
-
-```
+```text
 .atlas/packs/<pack>/
   pack.yaml
   README.md
@@ -48,36 +42,16 @@ notes: |
   Pack adjustments or warnings.
 ```
 
-- `requires` validates coherence (a Java pack is not activated with a Python profile).
-- The pack version is independent from the ATLAS version.
 - Each skill keeps its `license` and is registered in `THIRD-PARTY-NOTICES.md`.
+- A pack version is independent from the content version.
+- Pack activation and registration in 0.6 are **TBD**. Do not invent a pack command or claim that the
+  engine copies pack files automatically.
 
-## Activation
+## Verification
 
-1. When packs exist in `.atlas/packs/`, the bootstrap reads their `pack.yaml` and proposes the ones that
-   fit the `state.stacks` profiles.
-2. The user chooses.
-3. The bootstrap copies the content to `.agents/skills/` and `.atlas/agents/`, records the id in
-   `state.stacks[].packs` (and in the `state.packs` union) and the skills in `AGENTS.md` § Skill Registry.
-   Only active packs consume context.
-
-Deactivating a pack = remove its id from `state.stacks[].packs` and `state.packs`, and delete its copied
-files (or restore them from this directory). On update, **only active packs are updated**.
-
-## Create a pack
-
-```bash
-node .atlas/scripts/crear-pack.mjs --id <id> --description "<text>"
-```
-
-It creates the skeleton from `_templates/pack/` (it does not overwrite without `--force`). The template
-uses `{{ID}}`/`{{DESCRIPTION}}`; the script resolves them. Then:
-
-1. Add skills in `skills/<name>/SKILL.md` and agents in `agents/<role>.md`, or leave the pack empty if
-   there is no content yet.
-2. Activate it in `state.stacks[].packs` and `state.packs`.
-3. Copy its skills to `.agents/skills/` and register them in `AGENTS.md § Skill Registry`.
-4. Validate: `node .atlas/scripts/validar-contrato.mjs` (it requires `pack.yaml` for every active pack).
+This payload has no Node gate. Review `pack.yaml`, the skills and the agents; the engine's guarantee
+tests validate the content contract, and `atlasctl check` reports project state. If a pack references a
+command or path that is not in a profile, fix the content; do not invent a value.
 
 ## What a pack is NOT
 

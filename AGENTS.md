@@ -154,8 +154,8 @@ explore → propose → apply → QA → review → close
 > **Adoption:** `atlasctl adopt` on an existing project runs on its own branch; review the diff and
 > merge. New projects use `atlasctl create`. The engine generates state, manifest and adapters.
 >
-> **Stacks:** `state.stacks` is the source; each stack generates `engineer-<stack>` and `packs` are
-> activated per stack.
+> **Stacks:** `state.stacks` declares the active stacks; the engine renders the role sources from
+> `.atlas/agents/`. Per-stack variants and pack activation in 0.6 are TBD.
 
 ### Gates
 
@@ -278,12 +278,11 @@ placeholder is never left unresolved.
 | Preliminary QA inventory | `openspec/changes/<change>/qa-scenarios.md` |
 | QA reports | `openspec/changes/<change>/qa-report-*.md` |
 | Review reports | `openspec/changes/<change>/reviewer-report-*.md` |
-| Harness guides | `docs/README.md` (index) · `docs/harness/es/` · `docs/harness/en/` |
-| Project-specific context | `docs/project-context.md` |
-| ATLAS landing page | `docs/README.md` (the project has no root README; its own is generated from `.atlas/PROJECT-README.md`) |
-| Optional packs | `.atlas/packs/README.md` (EN) |
-| Harness scripts | `.atlas/scripts/` |
-| Project state | `.atlas/state.json` (`stacks`, `packs`, `optional_agents`, `readme`) |
+| Harness guides | `docs/harness/es/` · `docs/harness/en/` |
+| Project-specific context | `docs/project-context.md` (owned) |
+| Optional packs | `.atlas/packs/README.md` |
+| Project state | `.atlas/state.json` (identity, host, language, layout, profile, bundles) |
+| Applied files and layers | `.atlas/manifest.json` (engine-owned) |
 
 ---
 

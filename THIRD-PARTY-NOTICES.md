@@ -17,17 +17,11 @@ origin. If you redistribute ATLAS, keep this file and the copyright notices.
 > The OpenSpec skills were adapted to remove host-tool command syntax. The rest of the content is
 > unchanged.
 
-## OpenSpec schema
-
-| Component | Origin | License |
-|---|---|---|
-| `openspec/schemas/spec-driven-with-adr/` (schema + templates) | [intent-driven-dev/openspec-schemas](https://github.com/intent-driven-dev/openspec-schemas) | MIT — Copyright (c) 2026 |
-
 ## Original ATLAS material
 
 | Component | License |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `.atlas/BOOTSTRAP.md`, `.atlas/PROJECT-README.md`, `.atlas/agents/`, `docs/README.md`, `docs/harness/`, `.atlas/docs/`, `.atlas/` | MIT (see `LICENSE`) |
+| `AGENTS.md`, `README.md`, `.atlas/agents/`, `.atlas/hosts/`, `.atlas/docs/`, `.atlas/packs/`, `.atlas/profiles/`, `.atlas/PLACEHOLDERS.md`, `.agents/skills/`, `docs/harness/`, `LICENSE`, `SECURITY*`, `THIRD-PARTY-NOTICES*` | MIT (see `LICENSE`) |
 | Local skills `gherkin-specs`, `conventional-commits`, `implementation-standards`, `session-startup`, `session-end`, `git-workflow`, `openspec-workflow` | MIT (see `LICENSE`) |
 
 ## Runtime dependencies (not redistributed)

@@ -9,7 +9,7 @@
 
 - Configuration, instructions and skills for agents.
 - **No business data, credentials, tokens, keys or database connections.**
-- The bootstrap may generate a `.env.example` with variable names, never values.
+- The content does not generate `.env` files. If the project uses an environment template, keep variable names only, never values.
 
 ## What happens when you use it
 

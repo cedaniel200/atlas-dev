@@ -1,29 +1,30 @@
 # Stack profiles
 
 A profile is **data**, not procedure: it describes how a stack is built, run and validated.
-**There is no catalog**: the bootstrap creates only the profile the project needs from
-`_templates/profile.yaml`, and the user validates the commands.
+**There is no catalog**: the engine writes only the profile the project needs, and the user validates
+the commands.
 
 ## How it is created
 
 ```bash
-node .atlas/scripts/crear-perfil.mjs --id <id> --language <language> \
-  [--runtime <runtime>] [--package-manager <manager>] [--source <path>] [--tests <path>]
+atlasctl profile detect          # propose; reads the repository
+atlasctl profile detect --write  # write after confirmation in non-interactive use
+atlasctl profile detect --force  # overwrite an existing profile after confirmation
 ```
 
-1. The script copies `_templates/profile.yaml` to `<id>.yaml` (it does not overwrite without `--force`).
-2. Fill in the commands with real values; if one does not apply, use `""` plus a note.
-3. Validate: `node .atlas/scripts/validar-perfiles.mjs`.
-4. Add the stack to `state.stacks` and `AGENTS.md § Stacks`.
-5. Regenerate adapters: `node .atlas/scripts/renderizar-adaptadores.mjs`.
+1. `profile detect` proposes a profile from the project markers and shows the evidence.
+2. With `--write` or after confirmation, it writes `.atlas/profiles/<id>.yaml` as project data and
+   updates `state.profile`.
+3. Fill the `TBD` values with real commands and paths; if a command does not apply, use `N/A`.
+4. Run `atlasctl apply` and `atlasctl check`.
 
-This can be done **at any time**, not only during the bootstrap.
+A profile can also be created by copying `_templates/profile.yaml` manually. There is no generator
+script in this payload.
 
 ## Why they exist
 
 Without profiles, every stack would repeat the same commands in every project. With profiles,
 **any stack is supported** with ~40 lines of YAML; packs are reserved for real procedural knowledge.
-Because they are generated on demand, there are no files nobody uses.
 
 ## Profile or pack: how to decide
 
@@ -85,9 +86,12 @@ notes: |
   Manual adjustments or profile warnings.
 ```
 
+`profile detect` writes the required sections (`name`, `description`, `stack`, `structure`,
+`commands`) with `TBD`/`N/A`; add `quality`/`qa` manually when the project needs them.
+
 ## Profile placeholders
 
-They are resolved when the profile is **instantiated** (questionnaire answers). The closed list is in
+They are resolved when the profile is **instantiated**. The closed list is in
 [`../PLACEHOLDERS.md`](../PLACEHOLDERS.md).
 
 | Placeholder | Field |
@@ -108,24 +112,24 @@ A field that does not apply is `""` (never omitted or invented). Project placeho
 ## Rules
 
 - **Data only.** No instructions for the agent (those are skills).
-- **Nothing invented.** If a command is unknown, use `""` plus a note in `notes`; never guess one.
+- **Nothing invented.** If a command is unknown, use `TBD` or `""` plus a note in `notes`; never guess.
 - **No framework leaks.** A toolchain profile contains no framework-specific paths or commands:
-  those values are placeholders resolved in the questionnaire.
+  those values are placeholders resolved in the project.
 - **A profile does not activate packs**: it only reports the recommendation.
 - Values are validated by running the command, not by reading documentation.
 
 ## Examples and template
 
-- `_templates/profile.yaml` is the **template** used by `crear-perfil.mjs`. It is not validated as a profile.
-- The template uses generation markers (`{{ID}}`, `{{LANGUAGE}}`, …) that are not profile placeholders:
-  `crear-perfil.mjs` resolves them. The draft starts with `TODO` in runtime/paths; complete them.
+- `_templates/profile.yaml` is a **skeleton**. Copy it and edit it, or use `atlasctl profile detect`.
+- The template uses generation markers (`{{ID}}`, `{{LANGUAGE}}`, …) that are not profile placeholders;
+  they are manual editing aids in this payload.
 - `_examples/` contains two **illustrative** profiles: they show the YAML shape, not a catalog.
   If one fits, use it as a reference; do not copy it verbatim.
 
 | File | Illustrates |
 |---|---|
-| `_templates/profile.yaml` | Skeleton for generating a profile |
+| `_templates/profile.yaml` | Skeleton for a profile |
 | `_examples/java-gradle.yaml` | JVM toolchain (Gradle, Checkstyle, PIT, CRAP) |
 | `_examples/node-ts.yaml` | Node/TS toolchain (lint, typecheck, coverage) |
 
-The project creates its profile with `crear-perfil.mjs`; `_examples/` is reference only.
+`_examples/` is reference only. There is no profile-generation script in this payload.

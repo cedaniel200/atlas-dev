@@ -27,7 +27,7 @@ commands:
   quality: "{{PACKAGE_MANAGER}} lint && {{PACKAGE_MANAGER}} typecheck && {{PACKAGE_MANAGER}} test"
   coverage: "{{PACKAGE_MANAGER}} test -- --coverage"
   mutation: "npx stryker run"
-  crap: "node scripts/crap.mjs"
+  crap: "TBD"
 
 quality:
   crap_threshold: 6

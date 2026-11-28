@@ -1,81 +1,70 @@
 # Harness documentation (internal)
 
-> This folder is for **maintainers and contributors** of ATLAS, not for projects that adopt it.
-> If you only use the harness, you can remove `.atlas/docs/` (the bootstrap asks).
+> This folder is for **maintainers and contributors** of the content bundle, not for projects that
+> consume it. The engine is `atlasctl`; this repository supplies content.
 
----
+## What the bundle is
 
-## Naming
+A portable set of instructions, procedures, host templates, profiles and stack data. The engine
+materializes it into a project and keeps it updated; the content does not run by itself.
 
-**ATLAS** is the product name. “Template” remains a **common noun** for the scaffold and for the
-`template_version` / `template_source` keys and the `--template` flag. Do not rename those keys or the
-flag: they are the state, manifest and CLI contract.
-
----
-
-## What the harness is
-
-A portable set of instructions, procedures and OpenSpec configuration that turns a coding agent into a
-disciplined workflow: explore → propose → apply → QA → review → close.
-
-It is **agnostic** of:
-
-- **Domain**: no business terms are baked in.
-- **Architecture**: the project declares its own stance.
-- **Host tool**: OpenCode, Claude Code and Codex are supported.
-- **Stack**: commands come from a profile, not from the prompts.
-
----
+It is agnostic of domain, architecture, host tool and stack.
 
 ## Components
 
-| Path | What it is | Ownership |
-|---|---|---|
-| `.atlas/agents/` | Canonical role prompts, no host frontmatter | managed |
-| `.agents/skills/` | Portable procedures loaded on demand | managed |
-| `openspec/schemas/spec-driven-with-adr/` | Vendored OpenSpec schema | managed |
-| `.atlas/hosts/<host>/` | Host adapter templates | managed |
-| `.atlas/profiles/` | Stack data: commands, paths, quality | managed |
-| `.atlas/packs/` | Optional procedural knowledge | managed |
-| `.atlas/state.json` | Bootstrap inputs and status | owned after setup |
-| `.atlas/manifest.json` | Generated files, hashes and ownership | generated |
-| `AGENTS.md` | Project contract: architecture, commands, limits | owned |
-| `.atlas/BOOTSTRAP.md` | First-session ritual | managed |
-| `docs/` | Documentation (harness, usage, project) | mixed |
-
----
+| Path | What it is |
+|---|---|
+| `AGENTS.md` | Base project contract. |
+| `.atlas/agents/` | Canonical role prompts, without host frontmatter. |
+| `.atlas/hosts/<host>/` | Host configuration templates. |
+| `.atlas/docs/` | Internal harness documentation. |
+| `.atlas/packs/` | Optional procedural content. |
+| `.atlas/profiles/` | Stack data: commands, paths, quality and QA. |
+| `.atlas/PLACEHOLDERS.md` | Closed placeholder contract. |
+| `.agents/skills/` | Portable procedures loaded on demand. |
+| `docs/harness/` | User guides for people adopting the bundle. |
 
 ## How it works
 
 ```text
-.atlas/BOOTSTRAP.md
-  ├── detects the host and creates its adapter
-  ├── interrogates the user (language, stack, quality, architecture, limits)
-  ├── fills AGENTS.md + openspec/config.yaml + docs
-  └── validates the contract and sets state.json to configured
-
-AGENTS.md
-  └── the contract every agent reads: commands, structure, architecture, do-not-touch, preferences
+atlasctl create / adopt
+  → configure
+  → apply
+  → check / doctor
 ```
 
-The detailed procedures live in skills, so `AGENTS.md` stays a contract instead of a manual.
+- `create` and `adopt` resolve the project identity, host, language, layout, profile and bundles.
+- `apply` materializes the embedded content and resolves the project placeholders.
+- `check` reports pending setup, drift, hooks and the dispatcher without writing.
+- `doctor` reports host evidence, hooks, the spec adapter, layout, profile and versions.
+- `profile detect` writes stack data under `.atlas/profiles/`.
+- `migrate` converts schema v1 to v2 and keeps a backup under `.atlas/backups/`.
 
----
+The engine owns `.atlas/state.json`, `.atlas/manifest.json` and the host adapters. They are not edited
+by hand.
 
-## Design principles
+## Layers
 
-1. **Single source of truth**: `AGENTS.md` for the project, OpenSpec specs for behavior, ADRs for decisions.
+| Layer | Owner | On update |
+|---|---|---|
+| `base` | engine | Replaced when the disk matches the manifest; modified content is reported and kept. |
+| `overrides` | adopter | Never overwritten. |
+| `generated` | engine | Regenerated. |
+| `owned` | adopter | Never touched. |
+
+## Principles
+
+1. **Single source of truth**: `AGENTS.md` for the project contract; OpenSpec specs for behavior; ADRs
+   for decisions.
 2. **Procedures on demand**: skills load only when their trigger matches.
-3. **No hidden stack**: no command, path or version is hardcoded in a prompt.
-4. **No architecture mandate**: the project declares its stance; the prompts follow it.
-5. **Deterministic setup**: the bootstrap fills placeholders; it does not synthesize behavior.
-6. **Reversible changes**: one commit per phase, no deletion without consent.
-
----
+3. **No hidden stack**: commands and paths come from a profile.
+4. **No architecture mandate**: each project declares its stance.
+5. **Deterministic content**: placeholders are closed; unknown values are TBD or N/A, never invented.
+6. **Reversible updates**: `apply` is idempotent and reports divergence instead of overwriting work.
 
 ## Where to go
 
 - Extend the harness: [`extending.md`](extending.md)
-- Update a configured project: [`../../../docs/harness/en/UPDATE.md`](../../../docs/harness/en/UPDATE.md)
-- Use the harness: [`../../../docs/harness/en/QUICKSTART.md`](../../../docs/harness/en/QUICKSTART.md)
+- Update a project: [`../../../docs/harness/en/UPDATE.md`](../../../docs/harness/en/UPDATE.md)
+- Quickstart: [`../../../docs/harness/en/QUICKSTART.md`](../../../docs/harness/en/QUICKSTART.md)
 - Host differences: [`../../../docs/harness/en/COMPATIBILITY.md`](../../../docs/harness/en/COMPATIBILITY.md)

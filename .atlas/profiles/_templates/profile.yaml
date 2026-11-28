@@ -1,7 +1,7 @@
 # Stack profile template.
-# Copy this file with:
-#   node .atlas/scripts/crear-perfil.mjs --id <id> --language <language>
-# Then fill in the commands with real values and validate them by running them.
+# Copy this file to .atlas/profiles/<id>.yaml, or use `atlasctl profile detect`
+# to propose one. Then fill in the commands with real values and validate them
+# by running them.
 # A profile is DATA: commands and paths. Do not include procedures or prompts.
 name: {{ID}}
 description: "{{DESCRIPTION}}"

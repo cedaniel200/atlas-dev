@@ -1,82 +1,70 @@
 # Documentación del arnés (interna)
 
-> Esta carpeta es para **mantenedores y contribuidores** de ATLAS, no para los proyectos que lo usan.
-> Si solo usas el arnés, puedes eliminar `.atlas/docs/` (el bootstrap lo pregunta).
+> Esta carpeta es para **mantenedores y contribuidores** del contenido del bundle, no para los
+> proyectos que lo consumen. El motor es `atlasctl`; este repositorio aporta el contenido.
 
----
+## Qué es el bundle
 
-## Nomenclatura
+Un conjunto portable de instrucciones, procedimientos, plantillas de host, perfiles y datos de stack.
+El motor lo materializa en un proyecto y lo mantiene actualizado; el contenido no se ejecuta solo.
 
-**ATLAS** es el nombre del producto. “Template/plantilla” se mantiene como **sustantivo común** para
-el andamio y para las claves `template_version` / `template_source` y el flag `--template`.
-No renombres esas claves ni el flag: son contrato de estado, manifiesto y CLI.
-
----
-
-## Qué es el arnés
-
-Un conjunto portable de instrucciones, procedimientos y configuración de OpenSpec que convierte a un
-agente de código en un flujo disciplinado: explore → propose → apply → QA → review → cierre.
-
-Es **agnóstico** de:
-
-- **Dominio**: no hay términos de negocio embebidos.
-- **Arquitectura**: cada proyecto declara la suya.
-- **Herramienta**: OpenCode, Claude Code y Codex.
-- **Stack**: los comandos vienen de un perfil, no de los prompts.
-
----
+Es agnóstico de dominio, arquitectura, herramienta anfitriona y stack.
 
 ## Componentes
 
-| Ruta | Qué es | Propiedad |
-|---|---|---|
-| `.atlas/agents/` | Prompts canónicos de rol, sin frontmatter de host | managed |
-| `.agents/skills/` | Procedimientos portables bajo demanda | managed |
-| `openspec/schemas/spec-driven-with-adr/` | Schema de OpenSpec vendorizado | managed |
-| `.atlas/hosts/<host>/` | Plantillas de adaptador por herramienta | managed |
-| `.atlas/profiles/` | Datos de stack: comandos, rutas, calidad | managed |
-| `.atlas/packs/` | Conocimiento procedimental opcional | managed |
-| `.atlas/state.json` | Entradas del bootstrap y estado | owned tras configurar |
-| `.atlas/manifest.json` | Archivos generados, hashes y propiedad | generated |
-| `AGENTS.md` | Contrato del proyecto: arquitectura, comandos, límites | owned |
-| `.atlas/BOOTSTRAP.md` | Ritual de primera sesión | managed |
-| `docs/` | Documentación (arnés, uso, proyecto) | mixta |
-
----
+| Ruta | Qué es |
+|---|---|
+| `AGENTS.md` | Contrato base del proyecto. |
+| `.atlas/agents/` | Prompts canónicos de rol, sin frontmatter de host. |
+| `.atlas/hosts/<host>/` | Plantillas de configuración por host. |
+| `.atlas/docs/` | Documentación interna del arnés. |
+| `.atlas/packs/` | Contenido procedimental opcional. |
+| `.atlas/profiles/` | Datos de stack: comandos, rutas, calidad y QA. |
+| `.atlas/PLACEHOLDERS.md` | Contrato cerrado de marcadores. |
+| `.agents/skills/` | Procedimientos portables bajo demanda. |
+| `docs/harness/` | Guías para las personas que adoptan el bundle. |
 
 ## Cómo funciona
 
 ```text
-.atlas/BOOTSTRAP.md
-  ├── detecta el host y crea su adaptador
-  ├── interroga al usuario (idioma, stack, calidad, arquitectura, límites)
-  ├── rellena AGENTS.md + openspec/config.yaml + docs
-  └── valida el contrato y marca state.json como configured
-
-AGENTS.md
-  └── el contrato que lee todo agente: comandos, estructura, arquitectura, no tocar, preferencias
+atlasctl create / adopt
+  → configure
+  → apply
+  → check / doctor
 ```
 
-Los procedimientos detallados viven en skills, para que `AGENTS.md` siga siendo un contrato y no un manual.
+- `create` y `adopt` resuelven identidad, host, idioma, layout, perfil y bundles.
+- `apply` materializa el contenido embebido y resuelve los marcadores del proyecto.
+- `check` informa configuración pendiente, deriva, hooks y despachador sin escribir.
+- `doctor` informa host y evidencia, hooks, adaptador de specs, layout, perfil y versiones.
+- `profile detect` escribe datos de stack en `.atlas/profiles/`.
+- `migrate` convierte el esquema v1 a v2 y deja una copia en `.atlas/backups/`.
 
----
+El motor es dueño de `.atlas/state.json`, `.atlas/manifest.json` y los adaptadores de host. No se
+editan a mano.
 
-## Principios de diseño
+## Capas
 
-1. **Fuente única de verdad**: `AGENTS.md` para el proyecto, specs de OpenSpec para el comportamiento,
-   ADRs para las decisiones.
+| Capa | Dueño | Al actualizar |
+|---|---|---|
+| `base` | motor | Se reemplaza si el disco coincide con el manifiesto; lo modificado se reporta y se conserva. |
+| `overrides` | adoptante | Nunca se sobrescribe. |
+| `generated` | motor | Se regenera. |
+| `owned` | adoptante | Nunca se toca. |
+
+## Principios
+
+1. **Fuente única**: `AGENTS.md` para el contrato; specs de OpenSpec para el comportamiento; ADRs para
+   las decisiones.
 2. **Procedimientos bajo demanda**: las skills se cargan solo cuando su trigger coincide.
-3. **Sin stack oculto**: ningún comando, ruta o versión está hardcodeado en un prompt.
-4. **Sin arquitectura impuesta**: el proyecto declara la suya; los prompts la siguen.
-5. **Configuración determinista**: el bootstrap rellena placeholders; no sintetiza comportamiento.
-6. **Cambios reversibles**: un commit por fase, sin borrar sin consentimiento.
-
----
+3. **Sin stack oculto**: comandos y rutas vienen de un perfil.
+4. **Sin arquitectura impuesta**: cada proyecto declara la suya.
+5. **Contenido determinista**: los marcadores son cerrados; lo desconocido es TBD o N/A, nunca inventado.
+6. **Actualizaciones reversibles**: `apply` es idempotente y reporta divergencia en vez de sobrescribir.
 
 ## Dónde ir
 
 - Extender el arnés: [`extending.md`](extending.md)
-- Actualizar un proyecto configurado: [`../../../docs/harness/es/UPDATE.md`](../../../docs/harness/es/UPDATE.md)
-- Usar el arnés: [`../../../docs/harness/es/QUICKSTART.md`](../../../docs/harness/es/QUICKSTART.md)
-- Diferencias por herramienta: [`../../../docs/harness/es/COMPATIBILITY.md`](../../../docs/harness/es/COMPATIBILITY.md)
+- Actualizar un proyecto: [`../../../docs/harness/es/UPDATE.md`](../../../docs/harness/es/UPDATE.md)
+- Inicio rápido: [`../../../docs/harness/es/QUICKSTART.md`](../../../docs/harness/es/QUICKSTART.md)
+- Diferencias por host: [`../../../docs/harness/es/COMPATIBILITY.md`](../../../docs/harness/es/COMPATIBILITY.md)
