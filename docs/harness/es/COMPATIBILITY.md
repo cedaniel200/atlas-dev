@@ -1,118 +1,57 @@
-# COMPATIBILITY.md — OpenCode · Claude Code · Codex
+# COMPATIBILITY — hosts, hooks y plataformas
 
-> Matriz de lo que funciona igual, lo que degrada y lo que **no** se intenta unificar.
-> **Regla:** si no hay una solución simple y verificable, se documenta la limitación; no se fuerza.
+> Si no existe una solución simple y verificable, documenta la limitación; no la fuerces.
 
----
+## Hosts soportados
 
-## Matriz de capacidades
+El registro del motor reconoce hoy OpenCode, Claude Code, Cursor y Codex. El contenido aporta las
+plantillas de `.atlas/hosts/<host>/`; la estrategia y el renderizado de adaptadores viven en el motor
+`atlasctl`. Añadir un host requiere un cambio del motor; la parte de contenido es el directorio de
+plantillas.
 
-| Capacidad | OpenCode | Claude Code | Codex | Estrategia del template |
+| Capacidad | OpenCode | Claude Code | Cursor | Codex |
 |---|---|---|---|---|
-| Instrucciones | `AGENTS.md` (+ `instructions` en `opencode.json`) | `CLAUDE.md` con `@AGENTS.md` | `AGENTS.md` nativo | **`AGENTS.md` es la fuente única**; `CLAUDE.md` es un stub |
-| Instrucciones anidadas | Sube del cwd al worktree | Lee `AGENTS.md` anidados al abrir un subdirectorio | Raíz; el comportamiento anidado no está garantizado | Núcleo **solo en la raíz**; anidar es opcional |
-| Skills | `.agents/skills/` (+ `.opencode/`, `.claude/`) | `.claude/skills/` | `.agents/skills/` | Canónico `.agents/skills/`; Claude por symlink |
-| Invocación de skill | Automática; `/nombre` si `metadata.opencode/slash` | Automática | `$nombre` o `/skills` | El cuerpo no depende de sintaxis de comando |
-| Comandos OpenSpec | `.opencode/commands/opsx-*` | `.claude/commands/opsx/*` | `.codex/prompts/*` | **Generados por `openspec update --tools <host>`** |
-| Subagentes | `.opencode/agent/*.md` | `.claude/agents/*.md` | **No existen** | Prompts canónicos en `.atlas/agents/`; adaptador por host; cada stack: `engineer-<stack>` |
-| Roles en Codex | — | — | Un solo agente | Se emulan con `AGENTS.md` y el anuncio de rol |
-| Hooks de agente | Plugins | Hooks nativos | No disponibles | **El flujo núcleo no depende de hooks** |
-| Git hooks | `core.hooksPath` | `core.hooksPath` | `core.hooksPath` | **Tool‑agnósticos**: gitleaks funciona en los tres |
-| MCP | `opencode.json` | Configuración de Claude | Configuración de Codex | Se configura por herramienta; nunca se versionan credenciales |
-| Modelos | `model` / `small_model` | `model` | `model` | **Nunca hardcodeados** en el template |
-| Permisos / sandbox | `permission` del agente | Settings / modo | Sandbox | Se declaran en el adaptador del host |
-| Memoria persistente | Plugin + hook git | Hook git / MCP | Hook git / MCP | **Pack opcional**, nunca requisito |
-| Grafo de conocimiento | Plugin | No | No | **Pack opcional** |
+| Instrucciones | `AGENTS.md` | `CLAUDE.md` → `AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
+| Skills canónicas | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` | `.agents/skills/` |
+| Adaptadores de rol | `.opencode/agents/` | `.claude/agents/` | `.cursor/agents/` | Sin subagentes |
+| Config del host | `.atlas/hosts/opencode/` | `.atlas/hosts/claude/` (TBD) | `.atlas/hosts/cursor/` (TBD) | `.atlas/hosts/codex/` (TBD) |
+| Hooks Git | `.atlas/hooks/` vía `core.hooksPath` | igual | igual | igual |
 
----
+Los adaptadores los genera `atlasctl apply` desde `.atlas/agents/`. No edites los generados a mano;
+cambia el prompt canónico y vuelve a aplicar.
 
-## Generación de adaptadores
+## Diferencias conocidas
 
-Los prompts de `.atlas/agents/<rol>.md` son la fuente canónica, **sin frontmatter de herramienta**.
-
-| Host | Adaptador | Frontmatter mínimo |
+| Área | Limitación | Mitigación |
 |---|---|---|
-| OpenCode | `.opencode/agent/<rol>.md` | `description`, `mode: all` |
-| Claude Code | `.claude/agents/<rol>.md` | `name`, `description` |
-| Codex | — | No hay subagentes |
+| Codex | Sin subagentes | Los roles se emulan con `AGENTS.md` y el anuncio de rol. |
+| Cursor | Permisos/frontmatter propios pueden diferir | Mantén el cuerpo canónico neutral; el adaptador añade frontmatter. |
+| Instrucciones anidadas | Cada host descubre `AGENTS.md` anidados de forma distinta | El contrato core va en la raíz; las reglas anidadas son del proyecto. |
+| Skills | Algunos hosts autoinvocan; otros usan comando | El cuerpo de la skill no depende de la sintaxis del comando. |
+| Schema de OpenSpec | El payload ya no vendorea `openspec/schemas/` | El proyecto o el CLI de OpenSpec es dueño de su schema; el detalle es TBD por proyecto. |
+| Comandos de OpenSpec | Los wrappers dependen de la versión del CLI | Regenera con el CLI cuando haga falta; el motor delega en él. |
+| Windows | Los symlinks pueden requerir modo desarrollador | Usa copia estática o activa el modo desarrollador; `atlasctl` es multiplataforma. |
+| MCP | No es portable entre hosts | Configúralo por host; nunca versiones credenciales. |
+| Hooks de agente | No existen en todos los hosts | El flujo core no depende de hooks de agente. |
 
-Cada stack genera `engineer-<stack>.md` (OpenCode/Claude) con su `STACK_CONTEXT`; Codex no tiene subagentes y usa `AGENTS.md § Stacks`.
+## Hooks
 
-Los comandos `opsx-*` **no** se mantienen a mano: `openspec update --tools <host>` los regenera.
+Los hooks Git viven en `.atlas/hooks/` y se conectan con `core.hooksPath`. El motor reconcilia el
+despachador en `apply`; `atlasctl doctor` informa de la ruta, el despachador y `guards.d`.
 
----
-
-## Degradaciones conocidas
-
-| ID | Limitación | Impacto | Mitigación |
-|---|---|---|---|
-| C‑1 | Codex no tiene subagentes | No hay `engineer`/`qa-analyst` como agentes separados; los opcionales tampoco se pueden instalar | `AGENTS.md` define el protocolo de roles; el anuncio de rol sigue vigente |
-| C‑2 | `disable-model-invocation` no está en la especificación Agent Skills | Algunos hosts pueden autoinvocar una skill que debería ser manual | Se documenta; si un pack la usa, se marca como dependiente del host |
-| C‑3 | Symlinks en Windows requieren modo desarrollador | `.claude/skills` roto en Windows | Copia estática + re-ejecutar el bootstrap al añadir skills |
-| C‑4 | `openspec init` puede reescribir `AGENTS.md` y escribir skills en `.opencode/skills` (ruta nativa de OpenCode, con prioridad sobre `.agents/skills`) | Pérdida del contrato / skills canónicas sombreadas por ID | Backup + `diff` + fusión manual. Si hay IDs duplicados, el proyecto elige: conservar la copia del CLI (sombreado) o eliminar solo esos IDs (canónico). Tradeoff asumido (`.atlas/BOOTSTRAP.md` § 0.4) |
-| C‑5 | Los wrappers de comandos dependen de la versión de OpenSpec | Wrappers obsoletos tras un upgrade | Regenerar con `openspec update --tools <host>` |
-| C‑6 | Claude Code y Codex cargan `AGENTS.md` anidados de forma distinta | Reglas de subdirectorio no uniformes | Núcleo solo en la raíz; anidar se documenta por proyecto |
-| C‑7 | MCP no es portable | Cada host tiene su formato | `.env.example` generado por el bootstrap + bloque por host en `.atlas/hosts/` |
-| C‑8 | Hooks de ciclo de vida del agente no existen en Codex | Automatizaciones que dependen de ellos no funcionan | Los hooks de agente son opcionales; el flujo vive en skills e instrucciones |
-| C‑9 | Dos fuentes de instrucciones (`CLAUDE.md` y `AGENTS.md`) | Reglas contradictorias | `CLAUDE.md` contiene **solo** `@AGENTS.md`; nunca duplicar |
-
----
-
-## Hooks: agente vs. git
-
-| Tipo | Dónde vive | Portabilidad |
-|---|---|---|
-| **Hook de agente** (ciclo de vida de la sesión) | Plugin/hook de cada herramienta | Baja: solo OpenCode y Claude Code |
-| **Hook de git** (`pre-commit`, `post-commit`) | `.githooks/` + `core.hooksPath` | **Alta: funciona en las tres** |
-
-El núcleo no depende de hooks de agente. Si un proyecto usa gitleaks o Engram, lo hace vía git hooks,
-que son independientes de la herramienta anfitriona.
-
----
+- Una ruta de hooks de otra herramienta se reporta y nunca se cambia.
+- Sin repositorio Git, los hooks no pueden estar activos; `doctor` lo dice.
+- No hacen falta scripts Node.
 
 ## MCP
 
-No se unifican. Cada host tiene su configuración:
+Cada host declara MCP en su propia configuración. `Context7` es una integración opcional para verificar
+documentación; las consultas van a un servicio externo, así que nunca incluyas código propietario,
+secretos ni datos personales.
 
-| Host | Dónde se declara |
-|---|---|
-| OpenCode | `opencode.json` → `mcp` |
-| Claude Code | Configuración de MCP de Claude |
-| Codex | Configuración de MCP de Codex |
+## Notas de plataforma
 
-`Context7` es la integración recomendada para verificar documentación. **Caveat:** las consultas salen a
-un servicio externo; nunca incluir código propietario, secretos ni datos personales.
-
----
-
-## Shell y sistema operativo
-
-El ritual usa comandos **POSIX** (`sh`, `grep`, `diff`, `mkdir`). En Windows se ejecuta desde
-**Git Bash o WSL** (recomendado); no desde `cmd.exe`.
-
-| Entorno | Shell | Helper de hash del manifiesto |
-|---|---|---|
-| macOS / Linux | POSIX (`sh`) | `.atlas/scripts/sha256.sh` |
-| Windows + Git Bash / WSL | POSIX | `.atlas/scripts/sha256.sh` |
-| Windows nativo | PowerShell 5.1+ | `.atlas/scripts/sha256.ps1` |
-
-- **No** usar `certutil` ni `Get-FileHash` directamente: emiten **mayúsculas** y otro formato
-  (`certutil` además con cabecera y pie) → el manifiesto queda incomparable y la actualización
-  reporta **falso drift**.
-- **EOL:** el hash se calcula sobre el archivo en disco. El `.gitattributes` generado fija
-  `* text=auto eol=lf`, de modo que el hash es comparable entre sistemas.
-- Si no hay shell POSIX ni PowerShell, el ritual debe **detenerse** y pedirlo al usuario.
-
----
-
-## Fuentes verificadas
-
-- **OpenCode** — *Agent Skills*: rutas `.opencode/`, `.claude/`, `.agents/`; frontmatter
-  `name`/`description`/`license`/`compatibility`/`metadata`; claves `opencode/slash` y
-  `opencode/autoinvoke`.
-- **Claude Code** — import `@archivo` en `CLAUDE.md`; `.claude/skills` con hot‑reload y soporte de
-  symlink; `.claude/agents/` para subagentes.
-- **Codex** — descubrimiento de skills compartidas desde `.agents/skills`; mención con `$` o `/skills`;
-  sin subagentes.
-- **OpenSpec 1.5** — `openspec init --tools <lista>`; adaptadores de comandos por herramienta; schema
-  `spec-driven-with-adr` resuelto desde `openspec/schemas/`.
+- `atlasctl` es un binario compilado; el contenido no requiere Node ni un procedimiento POSIX.
+- Usa Git Bash/WSL o PowerShell para los comandos del proyecto declarados en `AGENTS.md`; esos comandos
+  son datos del proyecto, no un requisito del arnés.
+- Conserva LF/CRLF según el proyecto; el motor normaliza los hashes a LF.

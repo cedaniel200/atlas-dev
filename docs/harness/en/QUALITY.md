@@ -2,7 +2,17 @@
 
 > Quality controls are **signals**, not goals. Never manipulate metrics to pass a gate.
 
----
+## Where the commands live
+
+The project's real tools and commands are **data**:
+
+- `atlasctl create` asks for identity and configuration.
+- `atlasctl profile detect` proposes a profile skeleton with `commands`; add `quality`/`qa` when the project needs them.
+- `atlasctl configure` can update the project configuration.
+- The engine resolves the profile values into `AGENTS.md` § Commands.
+- `atlasctl check` reports project state; it is not a substitute for the project's quality tools.
+
+If a command is unknown, the profile uses `TBD`/`N/A`; never invent one.
 
 ## Menu by stack
 
@@ -16,10 +26,7 @@
 | Mutation | PIT | Stryker | mutmut | go-mutesting |
 | Secrets | gitleaks | gitleaks | gitleaks | gitleaks |
 
-The bootstrap picks the project's real tools and writes them to `AGENTS.md` § Commands. Versions are
-verified with **Context7** when configuring.
-
----
+These are examples; the profile declares what the project actually runs.
 
 ## CRAP
 
@@ -29,7 +36,7 @@ It combines cyclomatic complexity with coverage: a complex method **and** withou
 
 ### Threshold 6
 
-With a threshold of **6**, the real policy is:
+With a threshold of **6**:
 
 | Complexity | Minimum coverage |
 |---:|---:|
@@ -40,9 +47,6 @@ With a threshold of **6**, the real policy is:
 | 5 | 65.8% |
 | 6 | **100%** |
 | ≥ 7 | **impossible** |
-
-In short: complexity ≤ 2 passes regardless of coverage; 3 to 5 require increasing coverage; 6 only with
-full coverage; 7 or more is not accepted.
 
 ### How it is applied
 
@@ -56,23 +60,19 @@ full coverage; 7 or more is not accepted.
 ### Configuration
 
 - Threshold: `AGENTS.md` § Preferences (`CRAP_THRESHOLD`, default `6`).
-- Command: `AGENTS.md` § Commands (`CRAP_COMMAND`).
+- Command: `AGENTS.md` § Commands (`CRAP_COMMAND`), sourced from the profile.
 - Changing it is a project decision, not a silent adjustment.
-
----
 
 ## Change gates
 
 | Gate | Criterion |
 |---|---|
-| Lint | **0 violations** in touched files (pre-existing ones are fixed) |
-| CRAP | ≤ threshold per method, in touched files |
-| Coverage | New paths have reasonable coverage; no critical branches uncovered |
-| Mutation | Optional; very low score in touched classes → medium finding |
-| Secrets | gitleaks with no findings |
-| Comments | Reference ADRs or functional documentation, never `openspec/` specs |
-
----
+| Lint | **0 violations** in touched files (pre-existing ones are fixed). |
+| CRAP | ≤ threshold per method, in touched files. |
+| Coverage | New paths have reasonable coverage; no critical branches uncovered. |
+| Mutation | Optional; very low score in touched classes → medium finding. |
+| Secrets | gitleaks with no findings. |
+| Comments | Reference ADRs or functional documentation, never specs. |
 
 ## Command examples
 
@@ -89,15 +89,13 @@ full coverage; 7 or more is not accepted.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
-node scripts/crap.mjs          # if the project implements it
+# Run the project's CRAP command; if it is not configured, it is TBD.
 pnpm test -- --coverage
 npx stryker run
 ```
 
-> These are examples. Real commands are declared in `AGENTS.md`; if they do not exist, they are marked
+> Real commands are declared in `AGENTS.md` and the profile. If they do not exist, they are marked
 > `TBD` and never invented.
-
----
 
 ## What not to do
 

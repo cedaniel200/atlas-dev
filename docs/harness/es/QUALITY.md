@@ -1,8 +1,18 @@
 # QUALITY — gates, métricas y CRAP
 
-> Los controles de calidad son **señales**, no objetivos. No se manipulan métricas para pasar un gate.
+> Los controles de calidad son **señales**, no objetivos. Nunca manipules métricas para pasar un gate.
 
----
+## Dónde viven los comandos
+
+Las herramientas y comandos reales del proyecto son **datos**:
+
+- `atlasctl create` pregunta identidad y configuración.
+- `atlasctl profile detect` propone un esqueleto de perfil con `commands`; añade `quality`/`qa` cuando el proyecto los necesite.
+- `atlasctl configure` puede actualizar la configuración del proyecto.
+- El motor resuelve los valores del perfil en `AGENTS.md` § Comandos.
+- `atlasctl check` informa del estado del proyecto; no sustituye a las herramientas de calidad.
+
+Si un comando es desconocido, el perfil usa `TBD`/`N/A`; nunca lo inventes.
 
 ## Menú por stack
 
@@ -16,63 +26,53 @@
 | Mutación | PIT | Stryker | mutmut | go-mutesting |
 | Secretos | gitleaks | gitleaks | gitleaks | gitleaks |
 
-El bootstrap elige las herramientas reales del proyecto y las escribe en `AGENTS.md` § Comandos. Las
-versiones se verifican con **Context7** en el momento de configurar.
-
----
+Son ejemplos; el perfil declara lo que el proyecto ejecuta de verdad.
 
 ## CRAP
 
 `CRAP(m) = complejidad(m)² × (1 − cobertura(m))³ + complejidad(m)`
 
-Combina complejidad ciclomática con cobertura: un método complejo **y** sin tests puntúa alto.
+Combina complejidad ciclomática y cobertura: un método complejo **y** sin pruebas puntúa alto.
 
 ### Umbral 6
 
-Con umbral **6**, la política real es:
+Con umbral **6**:
 
 | Complejidad | Cobertura mínima |
 |---:|---:|
 | 1 | 0% |
 | 2 | 0% (CRAP = 6 exacto) |
-| 3 | 30,7% |
+| 3 | 30.7% |
 | 4 | 50% |
-| 5 | 65,8% |
+| 5 | 65.8% |
 | 6 | **100%** |
 | ≥ 7 | **imposible** |
 
-Traducción: métodos de complejidad ≤ 2 pasan sin importar la cobertura; de 3 a 5 exigen cobertura
-creciente; 6 solo con cobertura total; 7 o más no se aceptan.
-
 ### Cómo se aplica
 
-| Regla | Motivo |
+| Regla | Por qué |
 |---|---|
-| **Gate incremental**: solo archivos tocados por el cambio | No bloquea un proyecto heredado |
+| **Gate incremental**: solo archivos tocados por el cambio | No bloquea un proyecto legacy |
 | **Ratchet** en brownfield: falla si empeora respecto a la línea base | Mejora continua sin reescribir todo |
-| Exclusiones declaradas: generados, DTOs, configuración, migraciones, `main` | Evita ruido sin tapar lógica |
-| Reporte con **p50 / p90 / peor método** | Un binario oculta la distribución |
+| Exclusiones declaradas: código generado, DTOs, configuración, migraciones, `main` | Evita ruido sin ocultar lógica |
+| Informe **p50 / p90 / peor método** | Un solo pass/fail oculta la distribución |
 
 ### Configuración
 
-- Umbral: `AGENTS.md` § Preferencias (`CRAP_THRESHOLD`, default `6`).
-- Comando: `AGENTS.md` § Comandos (`CRAP_COMMAND`).
+- Umbral: `AGENTS.md` § Preferencias (`CRAP_THRESHOLD`, por defecto `6`).
+- Comando: `AGENTS.md` § Comandos (`CRAP_COMMAND`), tomado del perfil.
 - Cambiarlo es una decisión del proyecto, no un ajuste silencioso.
 
----
-
-## Gates de un cambio
+## Gates del cambio
 
 | Gate | Criterio |
 |---|---|
-| Lint | **0 violaciones** en los archivos tocados (si había preexistentes, se resuelven) |
-| CRAP | ≤ umbral por método, en archivos tocados |
-| Cobertura | Los caminos nuevos tienen cobertura razonable; sin ramas críticas sin cubrir |
-| Mutación | Opcional; score muy bajo en clases tocadas → hallazgo medio |
-| Secretos | gitleaks sin hallazgos |
-| Comentarios | Referencian ADRs o documentación funcional, nunca specs de `openspec/` |
-
----
+| Lint | **0 violaciones** en archivos tocados (las preexistentes se corrigen). |
+| CRAP | ≤ umbral por método, en archivos tocados. |
+| Cobertura | Los caminos nuevos tienen cobertura razonable; sin ramas críticas descubiertas. |
+| Mutación | Opcional; puntuación muy baja en clases tocadas → hallazgo medio. |
+| Secretos | gitleaks sin hallazgos. |
+| Comentarios | Referencian ADRs o documentación funcional, nunca specs. |
 
 ## Ejemplos de comandos
 
@@ -89,19 +89,17 @@ creciente; 6 solo con cobertura total; 7 o más no se aceptan.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
-node scripts/crap.mjs          # si el proyecto lo implementa
+# Ejecuta el comando CRAP del proyecto; si no está configurado, es TBD.
 pnpm test -- --coverage
 npx stryker run
 ```
 
-> Son ejemplos. Los comandos reales se declaran en `AGENTS.md`; si no existen, se marcan `TBD` y no se
+> Los comandos reales están en `AGENTS.md` y en el perfil. Si no existen, se marcan `TBD` y nunca se
 > inventan.
-
----
 
 ## Qué no hacer
 
-- Borrar líneas en blanco, dividir métodos sin cohesión o añadir tests triviales para bajar una métrica.
+- Borrar líneas en blanco, partir métodos sin cohesión o añadir pruebas triviales para bajar una métrica.
 - Subir el umbral de CRAP para que pase un cambio.
 - Excluir archivos con lógica real.
 - Ignorar un hallazgo de QA o revisión sin documentarlo y consultarlo.
