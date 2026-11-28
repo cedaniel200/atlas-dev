@@ -12,8 +12,9 @@ license: MIT
 
 1. **Read `AGENTS.md`** — it is the entry point. If `## Commands`, `## Structure` or
    `## Do Not Touch` are missing, stop and ask to complete them.
-2. **Check the bootstrap state** — if `.atlas/state.json` exists and `status` is `pending`, run
-   `.atlas/BOOTSTRAP.md` before anything else.
+2. **Verify the engine state** — if `.atlas/state.json` exists, run `atlasctl check`. Pending setup
+   and drift are reported as state, not as an execution failure. If the state is missing, the project
+   is not adopted: use `atlasctl create` or `atlasctl adopt`.
 3. **Resolve the OpenSpec command preference** — read it from `AGENTS.md` (§ Preferences):
    - `user` or `agent`: no question.
    - `ask`: ask once at session start: *"Do I run the OpenSpec commands this session, or do you?"* and
@@ -35,7 +36,8 @@ license: MIT
 |---|---|
 | Test command | Ask; never invent one |
 | "Do not touch" rules | Ask before editing |
-| Bootstrap pending | Run the ritual first |
+| Project not adopted | Use `atlasctl create` or `atlasctl adopt` |
+| Check reports pending or drift | Report it; use `configure` or `apply` as appropriate |
 | Red tests | Report and do not proceed |
 
 ## Role announcement

@@ -1,39 +1,73 @@
 ---
 name: update-harness
-description: Use when the user asks to update the template or the harness (any language: "update the template", "actualiza el arnés", "mettre à jour le template", "template aktualisieren"). Applies ownership rules, resolves conflicts and updates the manifest/state.
+description: Use when the user asks to update the template, the harness or the bundle content (any language: "update the template", "actualiza el arnés", "mettre à jour le template", "template aktualisieren"). Applies the layer model with atlasctl and reports divergence.
 license: MIT
 ---
 
 # Update the harness
 
-Flow to bring a new template version into a configured project. **It never overwrites `owned` files and never deletes files.**
+Bring a new content version into an adopted project. **It never overwrites `owned` or `overrides` and
+never creates conflict files.**
 
 ## When
 
-- The user asks to update the template/harness, or a new tag/commit exists.
+- The user asks to update the harness/bundle, or a new `atlasctl`/content version exists.
 - Not mid-change: finish or archive first.
-- **Trigger phrases may arrive in any language** — match the intent ("actualiza el arnés", "update the template",
-  "mettre à jour", "aktualisieren"), not the exact wording.
+- **Trigger phrases may arrive in any language** — match the intent.
 
-## Steps
+## Check first
 
-1. **Check state**: `.atlas/state.json` (`template_source`) and `.atlas/manifest.json`.
-2. **Get the new template** in a temp directory (`git clone` + `checkout <tag|commit>`).
-3. **Run the script** from the project root:
-   `node .atlas/scripts/actualizar-arnes.mjs --template <path>`
-   - `owned` → skipped · `generated` → regenerated (adapters with resolved placeholders) ·
-     `managed` → replaced if the hash matches, otherwise `<file>.new`.
-   - It backs up and **rewrites `manifest.json` and `state.json`** (version, commit, hashes).
-4. **Resolve conflicts**: `diff -u <file> <file>.new`, merge by hand and remove the `.new`.
-5. **Validate**: `validar-manifiesto`, `validar-contrato`, `validar-perfiles`, `openspec doctor` and
-   `openspec context`.
-6. **Commit**: `chore(harness): update to <version>` and report updated/conflicts/skipped.
+1. `.atlas/state.json` and `.atlas/manifest.json` must exist and be schema v2.
+2. If they are v1, run `atlasctl migrate` first. It asks for confirmation and writes a backup under
+   `.atlas/backups/<date>/`; it stops without writing if the state or manifest is incomplete.
+3. Run `atlasctl check` for a baseline.
+
+## Update
+
+From the project root:
+
+```bash
+atlasctl apply
+```
+
+`apply` uses the content embedded in `atlasctl`; it does not clone a template or use the network.
+
+| Layer | Owner | On `apply` |
+|---|---|---|
+| `base` | engine | Replaced when the disk matches the manifest; a modified base is kept and reported as divergent. |
+| `overrides` | adopter | Never overwritten; its hash is the base it was written on. |
+| `generated` | engine | Regenerated from state and snapshot. |
+| `owned` | adopter | Never touched. |
+
+There are no conflict files. A divergent `base` is reported and kept; the human decides whether to
+move the change to `overrides` or restore the base. `generated` content is engine-owned.
+
+## Validate
+
+```bash
+atlasctl check
+atlasctl doctor
+```
+
+- `check` reports pending setup, drift, hooks and the dispatcher.
+- `doctor` reports host evidence, hooks, the spec adapter, layout, profile and versions.
+- If a profile is needed and missing, `atlasctl profile detect` proposes one and writes
+  `.atlas/profiles/<id>.yaml` as project data.
+
+## Commit
+
+```bash
+git add .
+git commit -m "chore(harness): update to <version>"
+```
+
+Report updated, conserved, divergent and pruned files. Do not edit the manifest or state by hand.
 
 ## Rules
 
-- **Do not improvise hashes**: use `sha256.sh`/`sha256.ps1` or the scripts.
-- **Do not overwrite `owned`** (AGENTS.md, config, docs, adr, specs).
-- If the template removes a file, **report it**; do not delete it.
-- Packs are enabled/disabled by hand (`.atlas/packs/README.md`).
-
-Human guide: `docs/harness/es/UPDATE.md` (or `docs/harness/en/UPDATE.md`).
+- Do not overwrite `owned` or `overrides`.
+- Do not invent hashes, commands or profile values.
+- Do not run `apply --prune` unless the human explicitly asked for pruning.
+- Packs are optional procedure content; activation and registration in 0.6 are TBD. Do not invent a
+  pack command.
+- Human guide: `docs/harness/en/UPDATE.md` (or `docs/harness/es/UPDATE.md`).

@@ -78,11 +78,12 @@ When the default branch must stay stable, use an integration branch:
 
 Partial PRs target the integration branch; the merge to the default branch happens once at the end.
 
-## Bootstrap exception
+## Initial setup
 
-The initial setup (`.atlas/BOOTSTRAP.md`) is the **only** task that does not use a change worktree. It runs on
-its own `chore/bootstrap` branch, with one commit per phase and no push unless the user asks. The user
-reviews and merges that branch.
+A new project is created with `atlasctl create`; an existing project is adopted with `atlasctl adopt`.
+Adoption runs on its own branch (for example `chore/adopt`), with no push unless the user asks. The
+engine writes `.atlas/state.json`, the manifest and the host adapters; do not edit them by hand. The
+user reviews the diff and merges.
 
 ## Rules
 
