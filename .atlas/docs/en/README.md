@@ -76,6 +76,6 @@ The detailed procedures live in skills, so `AGENTS.md` stays a contract instead 
 ## Where to go
 
 - Extend the harness: [`extending.md`](extending.md)
-- Update a configured project: [`updating.md`](updating.md)
+- Update a configured project: [`../../../docs/harness/en/UPDATE.md`](../../../docs/harness/en/UPDATE.md)
 - Use the harness: [`../../../docs/harness/en/QUICKSTART.md`](../../../docs/harness/en/QUICKSTART.md)
 - Host differences: [`../../../docs/harness/en/COMPATIBILITY.md`](../../../docs/harness/en/COMPATIBILITY.md)

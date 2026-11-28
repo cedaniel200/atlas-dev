@@ -77,6 +77,6 @@ Los procedimientos detallados viven en skills, para que `AGENTS.md` siga siendo 
 ## Dónde ir
 
 - Extender el arnés: [`extending.md`](extending.md)
-- Actualizar un proyecto configurado: [`updating.md`](updating.md)
+- Actualizar un proyecto configurado: [`../../../docs/harness/es/UPDATE.md`](../../../docs/harness/es/UPDATE.md)
 - Usar el arnés: [`../../../docs/harness/es/QUICKSTART.md`](../../../docs/harness/es/QUICKSTART.md)
 - Diferencias por herramienta: [`../../../docs/harness/es/COMPATIBILITY.md`](../../../docs/harness/es/COMPATIBILITY.md)
