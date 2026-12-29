@@ -57,7 +57,7 @@ before designing anything.
 - **Explore** the idea: problem, who has it, modules touched and business language.
 - **Write the package even with open questions.** Put them inside `proposal.md` and `design.md`,
   classified by what they block; never answer with questions only and no artifact.
-- **Propose** and review with the user, artifact by artifact:
+- **Draft the whole package in one pass**, then review it with the user in this order:
   1. `proposal.md` — problem, scope, affected modules.
   2. `specs/` — Gherkin scenarios.
   3. `design.md` — C4, decisions and alternatives; record whether each durable decision passes the
@@ -65,7 +65,8 @@ before designing anything.
   4. `adr.md` — durable decisions; a new dependency requires user approval and an ADR.
   5. `tasks.md` — ordered, testable tasks; schedule documentation updates if business rules change.
   6. `qa-scenarios.md` — preliminary end-to-end inventory for `qa-analyst`.
-- Ask before advancing: *"Do you approve this `<artifact>` to continue?"*
+- During review ask *"Do you approve this `<artifact>` to continue?"* Drafting everything first does
+  not approve it: implementation starts only after explicit approval of the package.
 - Run the **consistency checkpoint** before QA: does the code implement the approved design? Did the
   scope change? Are the new ADRs coherent?
 - For N agents in parallel, read `.atlas/docs/en/parallel-run.md`; you keep the commits and the agents
