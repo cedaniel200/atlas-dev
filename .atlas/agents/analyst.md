@@ -54,6 +54,9 @@ before designing anything.
 
 - Load the skills the task needs: `openspec-explore`, `openspec-propose`,
   `architectural-decision-records`, `gherkin-specs`; `grilling` to stress-test a plan.
+- **Project context:** when `{{CONTEXT_PATH}}` is missing or stale, propose its content from the
+  repository (layers, conventions, dependency rules) with sources, using `researcher` for external
+  facts; the human approves and it is written once as `owned`.
 - **Explore** the idea: problem, who has it, modules touched and business language.
 - **Write the package even with open questions.** Put them inside `proposal.md` and `design.md`,
   classified by what they block; never answer with questions only and no artifact.
