@@ -24,9 +24,10 @@ license: MIT
    explicit approval.
 4. **Load the phase skills** from the Skill Registry in `AGENTS.md`. Do not load skills from packs
    that are not activated.
-5. **Resume from the repository, not from memory** — read the active change and its artifacts
-   (`tasks.md`, reports), `git status` and `git log -5`. If persistent memory is configured, use it only
-   as an accelerator after the repository; it never replaces it.
+5. **Resume from the repository first** — read the active change and its artifacts (`tasks.md`,
+   reports), `git status` and `git log -5`. If persistent memory is configured, **query recent
+   context and decisions** after reading the repository and before asking or acting; memory is an
+   accelerator, never a replacement for the repository.
 6. **Run the tests** with the command declared in `AGENTS.md` (`## Commands`). They must be green
    before writing code.
 7. **Present a plan to the user** before touching code.
@@ -51,6 +52,7 @@ writes.
 | Check reports pending or drift | Report it; use `configure` or `apply` as appropriate |
 | Red tests | Report and do not proceed |
 | Writing on the base branch | Isolate or stop; never write on it |
+| Context compacted or lost | Repeat steps 1–5 (repository, then memory) before acting |
 
 ## Role announcement
 

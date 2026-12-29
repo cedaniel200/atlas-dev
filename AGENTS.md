@@ -231,6 +231,13 @@ In `manual` mode, the user invokes each phase; the `analyst` checks that no gate
   If the project has an index or graph, use it.
 - **Do not invent libraries, APIs or behavior**: verify with **Context7** or ask.
 - **Test data**: if created via direct SQL, it respects business invariants and is declared.
+- **Decision log**: every decision agreed in the conversation is recorded **when it is taken**,
+  never only at session end or when the human asks. If it belongs to an artifact (`proposal`,
+  `design`, `adr`, `tasks`, `qa-scenarios`), write it there; otherwise save it to memory as decision
+  plus reason. If a saved decision changes, **update that memory entry** with the new decision and
+  date instead of leaving two contradictory ones. Say where it landed («registrado en …»). Without
+  memory, a decision with no artifact yet is written into the change or told to the human so it is
+  not lost. A decision that lives only in the chat is not agreed.
 - **Role announcement**: `🎩 Ahora soy <rol>` / `🎩 I am now <role>`, in the user's language
   (`language.user`), when changing roles.
 - **Never advance** without explicit user approval at each gate.
