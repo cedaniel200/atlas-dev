@@ -66,6 +66,17 @@ jobs:
           check_cap docs/project-context.md 80
           exit "$failed"
 
+      - name: Path assumptions
+        shell: sh
+        run: |
+          set -eu
+          matches=$(grep -rInE 'openspec/|adr/|docs/' AGENTS.md .atlas/agents | grep -v '\.atlas/docs' || true)
+          if [ -n "$matches" ]; then
+            echo "roles must not assume openspec/, adr/ or docs/; use layout placeholders:"
+            printf '%s\n' "$matches"
+            exit 1
+          fi
+
       - name: Concrete tools
         shell: sh
         run: |
