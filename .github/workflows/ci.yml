@@ -66,6 +66,23 @@ jobs:
           check_cap docs/project-context.md 80
           exit "$failed"
 
+      - name: Concrete tools
+        shell: sh
+        run: |
+          set -eu
+          status=0
+          grep -rInE 'Context7|Engram|Jira|Linear|Playwright|Puppeteer|Selenium|TodoWrite' \
+            AGENTS.md .atlas/agents .agents/skills 2>/dev/null > /tmp/tools.txt || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "concrete tools named; use a tool slot instead:"
+            cat /tmp/tools.txt
+            exit 1
+          fi
+          if [ "$status" -gt 1 ]; then
+            echo "grep failed with status $status"
+            exit "$status"
+          fi
+
       - name: Skill frontmatter
         shell: sh
         run: |
