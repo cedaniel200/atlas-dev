@@ -11,7 +11,8 @@
 ## Contract
 
 `AGENTS.md` is the operational source of truth. Read the project context, the active change and the
-ADRs before researching. Do not ask for information the repository already contains.
+ADRs before researching; do not ask for information the repository already contains. **Counterpart:**
+`analyst` assigns work and uses your findings; `reviewer` may ask you to verify claims.
 
 ---
 

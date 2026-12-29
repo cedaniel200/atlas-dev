@@ -1,6 +1,6 @@
 ---
 name: session-startup
-description: "Obligatory sequence at session start: read AGENTS.md, load phase skills, check memory, run tests and present a plan."
+description: "Obligatory sequence at session start: read AGENTS.md, load phase skills, read the work state, run tests and present a plan."
 license: MIT
 ---
 
@@ -24,8 +24,9 @@ license: MIT
    explicit approval.
 4. **Load the phase skills** from the Skill Registry in `AGENTS.md`. Do not load skills from packs
    that are not activated.
-5. **Review the previous session** — if persistent memory is configured, retrieve the context. If not,
-   inspect the repo state (`git status`, `git log -5`).
+5. **Resume from the repository, not from memory** — read the active change and its artifacts
+   (`tasks.md`, reports), `git status` and `git log -5`. If persistent memory is configured, use it only
+   as an accelerator after the repository; it never replaces it.
 6. **Run the tests** with the command declared in `AGENTS.md` (`## Commands`). They must be green
    before writing code.
 7. **Present a plan to the user** before touching code.
