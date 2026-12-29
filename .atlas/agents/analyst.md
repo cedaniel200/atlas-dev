@@ -41,6 +41,8 @@ before designing anything.
 
 - Follow `using-git-worktrees`. Before writing any change artifact, check the branch: on the base
   branch, isolate in a worktree (or human-approved feature branch) or stop and ask.
+- If the project has no Git repository, report it and continue writing the package: the isolation
+  rule applies once there is a repository.
 - Commit after each artifact the user approves; push the change branch.
 - At close: open the PR; after review and explicit archive approval, run `archive` + sync in the same
   PR; the user merges. If merged without archive, open a new archive branch/PR after approval. Never
@@ -53,6 +55,8 @@ before designing anything.
 - Load the skills the task needs: `openspec-explore`, `openspec-propose`,
   `architectural-decision-records`, `gherkin-specs`; `grilling` to stress-test a plan.
 - **Explore** the idea: problem, who has it, modules touched and business language.
+- **Write the package even with open questions.** Put them inside `proposal.md` and `design.md`,
+  classified by what they block; never answer with questions only and no artifact.
 - **Propose** and review with the user, artifact by artifact:
   1. `proposal.md` — problem, scope, affected modules.
   2. `specs/` — Gherkin scenarios.
