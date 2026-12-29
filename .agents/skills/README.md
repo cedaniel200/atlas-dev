@@ -8,10 +8,11 @@ Skills are reusable procedures the agent loads when a task matches their descrip
 .agents/skills/<name>/SKILL.md
 ```
 
-`.agents/skills/` is read natively by OpenCode and Codex. Claude Code reads `.claude/skills/`, which the
-bootstrap links to this directory.
+`.agents/skills/` is read natively by OpenCode and Codex. Claude Code reads `.claude/skills/` when the
+engine generates it.
 
-Optional packs live in `.atlas/packs/` and are copied here only when activated.
+Optional packs live in `.atlas/packs/`. Their activation and publication in 0.6 are TBD; do not assume
+that the engine copies them automatically.
 
 ## Frontmatter
 

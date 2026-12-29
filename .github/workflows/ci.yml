@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Forbidden terms
+        shell: sh
+        run: |
+          set -eu
+          dot=.
+          boot=BOOT; strap=STRAP
+          mjs=mjs; newer=new
+          de=de; git=git
+          pattern="${boot}${strap}|\\${dot}${mjs}|\\${dot}${newer}\\b|${de}${git}"
+          status=0
+          grep -rInE "$pattern" . --exclude-dir=.git > /tmp/forbidden.txt || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "forbidden terms found:"
+            cat /tmp/forbidden.txt
+            exit 1
+          fi
+          if [ "$status" -gt 1 ]; then
+            echo "grep failed with status $status"
+            exit "$status"
+          fi
+
+      - name: Line caps
+        shell: sh
+        run: |
+          set -eu
+          failed=0
+          baseline() {
+            case "$1" in
+              .atlas/agents/analyst.md|.atlas/agents/engineer.md|.atlas/agents/qa-analyst.md|.atlas/agents/reviewer.md) return 0 ;;
+              .agents/skills/architectural-decision-records/SKILL.md|.agents/skills/openspec-apply-change/SKILL.md|.agents/skills/openspec-archive-change/SKILL.md|.agents/skills/openspec-explore/SKILL.md|.agents/skills/openspec-propose/SKILL.md|.agents/skills/openspec-sync-specs/SKILL.md|.agents/skills/test-driven-development/SKILL.md|.agents/skills/using-git-worktrees/SKILL.md) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          check_cap() {
+            file=$1
+            limit=$2
+            lines=$(awk 'END{print NR}' "$file")
+            if [ "$lines" -gt "$limit" ]; then
+              echo "$file: $lines lines (limit $limit)"
+              failed=1
+            fi
+          }
+          for file in .atlas/agents/*.md; do
+            if baseline "$file"; then continue; fi
+            check_cap "$file" 120
+          done
+          for file in .agents/skills/*/SKILL.md; do
+            if baseline "$file"; then continue; fi
+            check_cap "$file" 100
+          done
+          check_cap docs/project-context.md 80
+          exit "$failed"
+
+      - name: Skill frontmatter
+        shell: sh
+        run: |
+          set -eu
+          failed=0
+          for file in .agents/skills/*/SKILL.md; do
+            if [ "$(sed -n '1p' "$file")" != "---" ]; then
+              echo "$file: missing frontmatter"
+              failed=1
+              continue
+            fi
+            header=$(sed -n '2,/^---$/p' "$file")
+            if ! printf '%s\n' "$header" | grep -q '^---$'; then
+              echo "$file: unterminated frontmatter"
+              failed=1
+              continue
+            fi
+            if ! printf '%s\n' "$header" | grep -q '^name: .'; then
+              echo "$file: missing name"
+              failed=1
+            fi
+            if ! printf '%s\n' "$header" | grep -q '^description: .'; then
+              echo "$file: missing description"
+              failed=1
+            fi
+          done
+          exit "$failed"

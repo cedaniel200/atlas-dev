@@ -120,19 +120,23 @@ step and declares it).
 
 ## Verification rule
 
-`node .atlas/scripts/validar-contrato.mjs` checks that:
+The engine resolves this contract before content is applied:
 
-1. Every `{{...}}` used in `AGENTS.md`, `openspec/config.yaml`, `.atlas/PROJECT-README.md`,
-   `.atlas/agents/` and `.agents/skills/` is in the **project** list.
-2. Every `{{...}}` used in profiles is in the **profile** list.
+1. Every `{{...}}` used in `AGENTS.md`, `openspec/config.yaml`, `.atlas/agents/` and
+   `.agents/skills/` is in the **project** list.
+2. Every value is resolved from `state` or the project profile; unknown or missing required markers
+   stop the application.
 3. The `AGENTS.md` § Placeholders table does not declare keys outside the contract.
 
-If it fails, **do not invent**: extend this contract and document where the value comes from.
+There is no Node validator in this payload. If a marker is missing, **do not invent it**: extend this
+contract and document where the value comes from.
 ---
 
 ## 3. Stacks (multi-stack)
 
-`state.stacks` is the single source. Each stack:
+`state.stacks` is the single source. In 0.6 the engine stores stack **ids** (`[]string`); the object
+shape below is the target contract for per-stack paths, commands and packs. Those richer fields are
+TBD until the engine stores them. Each stack in the target shape:
 
 ```json
 {

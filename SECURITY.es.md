@@ -9,7 +9,7 @@
 
 - Configuración, instrucciones y skills para agentes.
 - **Ningún dato de negocio, credencial, token, clave ni conexión a base de datos.**
-- El bootstrap puede generar un `.env.example` con nombres de variables, nunca con valores.
+- El contenido no genera archivos `.env`. Si el proyecto usa una plantilla de entorno, guarda solo nombres de variables, nunca valores.
 
 ## Qué ocurre cuando lo usas
 

@@ -17,17 +17,11 @@ origen. Si redistribuyes ATLAS, mantén este archivo y los avisos de copyright.
 > Las skills de OpenSpec se adaptaron para eliminar la sintaxis de comandos dependiente de la
 > herramienta anfitriona. El resto del contenido se mantiene.
 
-## Schema de OpenSpec
-
-| Componente | Origen | Licencia |
-|---|---|---|
-| `openspec/schemas/spec-driven-with-adr/` (schema + plantillas) | [intent-driven-dev/openspec-schemas](https://github.com/intent-driven-dev/openspec-schemas) | MIT — Copyright (c) 2026 |
-
 ## Material original de ATLAS
 
 | Componente | Licencia |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `.atlas/BOOTSTRAP.md`, `.atlas/PROJECT-README.md`, `.atlas/agents/`, `docs/README.md`, `docs/harness/`, `.atlas/docs/`, `.atlas/` | MIT (ver `LICENSE`) |
+| `AGENTS.md`, `README.md`, `.atlas/agents/`, `.atlas/hosts/`, `.atlas/docs/`, `.atlas/packs/`, `.atlas/profiles/`, `.atlas/PLACEHOLDERS.md`, `.agents/skills/`, `docs/harness/`, `LICENSE`, `SECURITY*`, `THIRD-PARTY-NOTICES*` | MIT (ver `LICENSE`) |
 | Skills locales `gherkin-specs`, `conventional-commits`, `implementation-standards`, `session-startup`, `session-end`, `git-workflow`, `openspec-workflow` | MIT (ver `LICENSE`) |
 
 ## Dependencias de ejecución (no redistribuidas)
