@@ -136,12 +136,12 @@ approval or a role.
 | OpenSpec commands | `{{OPENSPEC_COMMANDS_POLICY}}` | `user` (always the human), `agent` (always the agent, mutation with confirmation), `ask` (ask at the start of each session) |
 | Orchestration | `{{ORCHESTRATION_POLICY}}` | `orchestrated` (default) or `manual` |
 | CRAP threshold | `{{CRAP_THRESHOLD}}` | integer per method (default `6`) |
-| Persistent memory | `{{MEMORY}}` | `engram`, another, or `none` |
+| Persistent memory | `{{MEMORY}}` | a tool from the `TOOL-MEMORY` slot or `none` |
 | Documentation | `docs/functional`, `docs/architecture`, `docs/api`, `docs/guides` | English folder names; content in `language.user` |
 
 **Invariant:** `archive` and `sync` always require explicit approval, whatever the preference.
 
-**Persistent memory is an accelerator, never the source of truth.** Durable state lives in the
+**Persistent memory (`{{TOOL-MEMORY}}`) is an accelerator, never the source of truth.** Durable state lives in the
 repository: the change artifacts, ADRs, specs, reports and commits. When memory is configured, store
 decisions with their reason — not session logs or transcripts — and resume from the repository first.
 If memory is unavailable, the repository must be enough.
@@ -229,7 +229,7 @@ In `manual` mode, the user invokes each phase; the `analyst` checks that no gate
 - **No finding is closed silently**: it is fixed or documented and the user is consulted.
 - **Context discipline**: targeted searches; avoid massive sweeps (`grep -r`, `ls -R`, `find` + `cat`).
   If the project has an index or graph, use it.
-- **Do not invent libraries, APIs or behavior**: verify with **Context7** or ask.
+- **Do not invent libraries, APIs or behavior**: verify with **{{TOOL-LIBS-RESEARCH}}** or ask.
 - **Test data**: if created via direct SQL, it respects business invariants and is declared.
 - **Decision log**: every decision agreed in the conversation is recorded **when it is taken**,
   never only at session end or when the human asks. If it belongs to an artifact (`proposal`,
